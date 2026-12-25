@@ -61,7 +61,7 @@ const WhopService = {
         title: description || "eVisa ETA Application Fee",
         billing_type: "one_time",
         initial_price: amount,
-        currency: currency.toUpperCase(),
+        currency: currency.toLowerCase(),
       },
       metadata: { pendingApplicationId },
       redirect_url: `${config.frontendUrl}/payment/success?session_id=${pendingApplicationId}`,
