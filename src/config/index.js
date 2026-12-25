@@ -34,14 +34,15 @@ module.exports = {
   },
   appUrl: process.env.APP_URL || "http://localhost:5000",
   frontendUrl: process.env.FRONTEND_URL || "http://localhost:3000",
-  revolut: {
-    secretKey: process.env.REVOLUT_SECRET_KEY || "",
-    webhookSigningSecret: process.env.REVOLUT_WEBHOOK_SIGNING_SECRET || "",
-    apiUrl: (process.env.REVOLUT_API_URL ||
-      (process.env.REVOLUT_ENVIRONMENT === "production"
-        ? "https://merchant.revolut.com"
-        : "https://sandbox-merchant.revolut.com")).replace(/\/+$/, ""),
-    apiVersion: process.env.REVOLUT_API_VERSION || "2024-09-01",
-    currency: (process.env.REVOLUT_CURRENCY || "gbp").toLowerCase(),
+  whop: {
+    apiKey: process.env.WHOP_API_KEY || "",
+    accountId: process.env.WHOP_ACCOUNT_ID || "",
+    webhookSecret: process.env.WHOP_WEBHOOK_SECRET || "",
+    apiUrl: (process.env.WHOP_API_URL ||
+      (process.env.WHOP_ENVIRONMENT === "production"
+        ? "https://api.whop.com/api/v1"
+        : "https://sandbox-api.whop.com/api/v1")).replace(/\/+$/, ""),
+    apiVersionDate: process.env.WHOP_API_VERSION_DATE || "2026-08-21-1",
+    currency: (process.env.WHOP_CURRENCY || "usd").toLowerCase(),
   },
 };

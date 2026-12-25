@@ -5,7 +5,7 @@ const morgan = require("morgan");
 const path = require("path");
 const cookieParser = require("cookie-parser");
 const config = require("./config");
-const RevolutWebhookController = require("./controllers/revolutWebhookController");
+const WhopWebhookController = require("./controllers/whopWebhookController");
 
 const app = express();
 
@@ -17,13 +17,13 @@ app.use(
   })
 );
 
-// Revolut webhook MUST receive the raw request body for signature
+// Whop webhook MUST receive the raw request body for signature
 // verification. This must be registered before express.json() so the
 // body is never parsed/mutated beforehand.
 app.post(
-  "/api/webhooks/revolut",
+  "/api/webhooks/whop",
   express.raw({ type: "*/*" }),
-  RevolutWebhookController.handleWebhook
+  WhopWebhookController.handleWebhook
 );
 
 app.use(express.json({ limit: "50mb" }));

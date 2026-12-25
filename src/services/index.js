@@ -4,7 +4,7 @@ module.exports = {
   PaymentService: require("./paymentService"),
   EmailService: require("./emailService"),
   NotificationService: require("./notificationService"),
-  RevolutService: require("./revolutService"),
+  WhopService: require("./whopService"),
   QueryService: require("./queryService"),
   PackageService: require("./packageService"),
 };

@@ -5,7 +5,7 @@ module.exports = {
   PaymentController: require("./paymentController"),
   NotificationController: require("./notificationController"),
   PaymentGatewayController: require("./paymentGatewayController"),
-  RevolutWebhookController: require("./revolutWebhookController"),
+  WhopWebhookController: require("./whopWebhookController"),
   QueryController: require("./queryController"),
   PackageController: require("./packageController"),
 };

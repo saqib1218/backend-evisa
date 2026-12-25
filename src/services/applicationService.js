@@ -5,7 +5,7 @@ const { applicationReceived, applicationStatusUpdate, adminNewApplicationNotific
 const config = require("../config");
 const pricing = require("../config/pricing");
 const NotificationService = require("./notificationService");
-const RevolutService = require("./revolutService");
+const WhopService = require("./whopService");
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const fs = require("fs");
@@ -412,13 +412,13 @@ const ApplicationService = {
    * Step 1 of the secure payment flow: validate the application data,
    * calculate the authoritative amount on the backend (never trust the
    * frontend), store the form data as a pending record, and create a
-   * Revolut order (hosted checkout). No `applications` row is created yet.
+   * Whop checkout configuration. No `applications` row is created yet.
    */
   async createPendingApplication({ applicants, processingType, confirmInfo, privacyNotice }) {
     await validateApplicationInput({ applicants, processingType, confirmInfo, privacyNotice });
 
     const amountDetails = await pricing.calculateAmount(processingType, applicants.length);
-    const currency = config.revolut.currency;
+    const currency = config.whop.currency;
 
     const pending = await PendingApplicationRepository.create({
       formData: { applicants, processingType, confirmInfo, privacyNotice },
@@ -428,35 +428,35 @@ const ApplicationService = {
 
     const primaryApplicant = applicants[0];
 
-    let order;
+    let checkout;
     try {
-      order = await RevolutService.createOrder({
+      checkout = await WhopService.createCheckoutConfiguration({
         pendingApplicationId: pending.id,
-        amountInSmallestUnit: amountDetails.amountInSmallestUnit,
+        amount: amountDetails.grandTotal,
         currency,
         description: `eVisa ETA Application Fee - ${processingType} processing - ${applicants.length} applicant(s)`,
         customerEmail: primaryApplicant?.email,
       });
     } catch (err) {
-      console.error("Failed to create Revolut order:", err.message);
+      console.error("Failed to create Whop checkout configuration:", err.message);
       await PendingApplicationRepository.markStatus(pending.id, "failed");
       throw { status: 502, message: "Unable to start payment. Please try again." };
     }
 
-    if (!order?.id || !order?.checkout_url) {
-      console.error("Revolut order response missing id/checkout_url");
+    if (!checkout?.id || !checkout?.purchase_url) {
+      console.error("Whop checkout response missing id/purchase_url");
       await PendingApplicationRepository.markStatus(pending.id, "failed");
       throw { status: 502, message: "Unable to start payment. Please try again." };
     }
 
-    await PendingApplicationRepository.attachRevolutOrderId(pending.id, order.id);
+    await PendingApplicationRepository.attachWhopCheckoutId(pending.id, checkout.id);
 
-    return { url: order.checkout_url, sessionId: pending.id };
+    return { url: checkout.purchase_url, sessionId: pending.id };
   },
 
   /**
-   * Used by the frontend success page. Only marks an order as paid after
-   * verifying it server-side with the Revolut API.
+   * Used by the frontend success page. Only marks a payment as paid after
+   * verifying it server-side with the Whop API.
    */
   async getPaymentStatus(sessionId) {
     if (!sessionId) {
@@ -464,24 +464,22 @@ const ApplicationService = {
     }
     let pending = UUID_REGEX.test(sessionId)
       ? await PendingApplicationRepository.findById(sessionId)
-      : await PendingApplicationRepository.findByRevolutOrderId(sessionId);
+      : await PendingApplicationRepository.findByWhopCheckoutId(sessionId);
     if (!pending) {
       throw { status: 404, message: "Payment session not found" };
     }
 
-    // Fallback when the webhook hasn't arrived yet: verify the order
-    // server-side with Revolut and fulfil it if it has completed.
-    if (pending.status === "pending" && pending.revolut_order_id) {
+    // Fallback when the webhook hasn't arrived yet: look up the payment
+    // on Whop and fulfil it if it has completed.
+    if (pending.status === "pending" && pending.whop_checkout_id) {
       try {
-        const order = await RevolutService.retrieveOrder(pending.revolut_order_id);
-        if (order?.state === "completed") {
-          await this.confirmRevolutPayment(order);
-        } else if (order?.state === "cancelled" || order?.state === "failed") {
-          await this.expirePendingApplication(order);
+        const payment = await WhopService.findPaymentByMetadata(pending.id);
+        if (payment?.status === "paid") {
+          await this.confirmWhopPayment(payment);
         }
         pending = await PendingApplicationRepository.findById(pending.id);
       } catch (err) {
-        console.error("Failed to verify Revolut order status:", err.message);
+        console.error("Failed to verify Whop payment status:", err.message);
       }
     }
 
@@ -503,14 +501,21 @@ const ApplicationService = {
 
   /**
    * Core webhook handler logic — the single source of truth for marking a
-   * payment as PAID. Called only after the Revolut webhook signature has been
-   * verified (or the order fetched directly from Revolut). The order passed
-   * in must always come from the Revolut API, never from an untrusted payload.
+   * payment as PAID. Called only after the Whop webhook signature has been
+   * verified (or the payment fetched directly from the Whop API). The
+   * payment passed in must always come from the Whop API, never from an
+   * untrusted payload.
    */
-  async confirmRevolutPayment(order) {
-    const pending = await PendingApplicationRepository.findByRevolutOrderId(order.id);
+  async confirmWhopPayment(payment) {
+    const pendingApplicationId = payment?.metadata?.pendingApplicationId;
+    if (!pendingApplicationId) {
+      console.error("Whop: payment missing pendingApplicationId metadata", payment?.id);
+      return null;
+    }
+
+    const pending = await PendingApplicationRepository.findById(pendingApplicationId);
     if (!pending) {
-      console.error("Revolut: no pending application found for order", order.id);
+      console.error("Whop: no pending application found for id", pendingApplicationId);
       return null;
     }
 
@@ -520,19 +525,20 @@ const ApplicationService = {
     }
 
     // Verify payment actually succeeded
-    if (order.state !== "completed") {
-      console.warn("Revolut: order not completed, state =", order.state);
+    if (payment.status !== "paid") {
+      console.warn("Whop: payment not paid, status =", payment.status);
       return null;
     }
 
-    // Verify amount + currency match what we recorded when the session was created
-    const expectedAmountInSmallestUnit = Math.round(parseFloat(pending.amount) * 100);
-    if (Number(order.amount) !== expectedAmountInSmallestUnit) {
-      console.error("Revolut: amount mismatch", { expected: expectedAmountInSmallestUnit, received: order.amount });
+    // Verify amount + currency match what we recorded when the checkout was created
+    const expectedAmount = parseFloat(pending.amount);
+    const paidAmount = parseFloat(payment.final_amount ?? payment.subtotal ?? payment.amount);
+    if (!Number.isFinite(paidAmount) || Math.abs(paidAmount - expectedAmount) > 0.01) {
+      console.error("Whop: amount mismatch", { expected: expectedAmount, received: paidAmount });
       return null;
     }
-    if ((order.currency || "").toLowerCase() !== pending.currency.toLowerCase()) {
-      console.error("Revolut: currency mismatch", { expected: pending.currency, received: order.currency });
+    if ((payment.currency || "").toLowerCase() !== pending.currency.toLowerCase()) {
+      console.error("Whop: currency mismatch", { expected: pending.currency, received: payment.currency });
       return null;
     }
 
@@ -583,14 +589,14 @@ const ApplicationService = {
           grandTotal: amountDetails.grandTotal,
         },
         gatewayPayment: {
-          orderId: order.id,
+          paymentId: payment.id,
           currency: pending.currency,
         },
       });
     } catch (err) {
       // Roll the pending record back so it can be retried/investigated
       await PendingApplicationRepository.markStatus(pending.id, "failed");
-      console.error("Revolut: failed to create application after payment", err.message);
+      console.error("Whop: failed to create application after payment", err.message);
       throw err;
     }
 
@@ -666,9 +672,10 @@ const ApplicationService = {
     return application;
   },
 
-  async expirePendingApplication(order) {
-    if (!order?.id) return;
-    const pending = await PendingApplicationRepository.findByRevolutOrderId(order.id);
+  async expirePendingApplication(payment) {
+    const pendingApplicationId = payment?.metadata?.pendingApplicationId;
+    if (!pendingApplicationId) return;
+    const pending = await PendingApplicationRepository.findById(pendingApplicationId);
     if (!pending || pending.status !== "pending") return;
     await PendingApplicationRepository.markStatus(pending.id, "expired");
   },

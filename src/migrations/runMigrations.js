@@ -17,6 +17,7 @@ const migrations = [
   require("./014_add_job_to_applicants"),
   require("./015_passport_fields_optional"),
   require("./016_revolut_payments"),
+  require("./017_whop_payments"),
 ];
 
 const run = async () => {

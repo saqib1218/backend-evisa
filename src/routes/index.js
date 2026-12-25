@@ -14,7 +14,7 @@ router.post("/auth/logout", AuthController.logout);
 // Upload routes (authenticated users)
 router.post("/upload/images", authenticateToken, upload.array("images", 10), UploadController.uploadImages);
 
-// Revolut payment routes (public — no application row exists until payment is confirmed)
+// Whop payment routes (public — no application row exists until payment is confirmed)
 router.post("/payments/create-checkout-session", PaymentGatewayController.createCheckoutSession);
 router.get("/payments/status/:sessionId", PaymentGatewayController.getPaymentStatus);
 

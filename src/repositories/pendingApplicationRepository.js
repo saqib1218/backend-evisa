@@ -11,18 +11,18 @@ const PendingApplicationRepository = {
     return result.rows[0];
   },
 
-  async attachRevolutOrderId(id, revolutOrderId) {
+  async attachWhopCheckoutId(id, whopCheckoutId) {
     const result = await db.query(
-      `UPDATE pending_applications SET revolut_order_id = $1, updated_at = NOW() WHERE id = $2 RETURNING *`,
-      [revolutOrderId, id]
+      `UPDATE pending_applications SET whop_checkout_id = $1, updated_at = NOW() WHERE id = $2 RETURNING *`,
+      [whopCheckoutId, id]
     );
     return result.rows[0];
   },
 
-  async findByRevolutOrderId(revolutOrderId) {
+  async findByWhopCheckoutId(whopCheckoutId) {
     const result = await db.query(
-      `SELECT * FROM pending_applications WHERE revolut_order_id = $1`,
-      [revolutOrderId]
+      `SELECT * FROM pending_applications WHERE whop_checkout_id = $1`,
+      [whopCheckoutId]
     );
     return result.rows[0];
   },
