@@ -242,6 +242,35 @@ const ApplicationRepository = {
     return result.rows[0];
   },
 
+  async findApplicantsByApplicationId(applicationId) {
+    const result = await db.query(
+      "SELECT * FROM applicants WHERE application_id = $1 ORDER BY created_at",
+      [applicationId]
+    );
+    return result.rows;
+  },
+
+  /**
+   * Attaches the post-payment uploaded documents (passport image, personal
+   * photo + consents) to a specific applicant row. Scoped by both
+   * application_id and the public applicant_id so a session cannot modify
+   * rows belonging to a different order.
+   */
+  async updateApplicantDocuments(applicationId, applicantId, { passportImageUrl, personalPhotoUrl, imageConsent, photoConsent }) {
+    const result = await db.query(
+      `UPDATE applicants
+       SET passport_image_url = $1,
+           personal_photo_url = $2,
+           image_consent = $3,
+           photo_consent = $4,
+           updated_at = NOW()
+       WHERE application_id = $5 AND applicant_id = $6
+       RETURNING *`,
+      [passportImageUrl, personalPhotoUrl, imageConsent, photoConsent, applicationId, applicantId]
+    );
+    return result.rows[0];
+  },
+
   async findApplicantById(applicantId) {
     const result = await db.query("SELECT * FROM applicants WHERE id = $1", [applicantId]);
     return result.rows[0];

@@ -17,6 +17,7 @@ router.post("/upload/images", authenticateToken, upload.array("images", 10), Upl
 // Whop payment routes (public — no application row exists until payment is confirmed)
 router.post("/payments/create-checkout-session", PaymentGatewayController.createCheckoutSession);
 router.get("/payments/status/:sessionId", PaymentGatewayController.getPaymentStatus);
+router.post("/payments/documents", PaymentGatewayController.submitDocuments);
 
 // Application routes (public)
 router.post("/applications/track", ApplicationController.track);

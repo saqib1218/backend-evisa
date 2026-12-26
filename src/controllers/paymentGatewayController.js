@@ -27,6 +27,16 @@ const PaymentGatewayController = {
       next(err);
     }
   },
+
+  async submitDocuments(req, res, next) {
+    try {
+      const { sessionId, documents } = req.body;
+      const result = await ApplicationService.submitApplicantDocuments({ sessionId, documents });
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
 };
 
 module.exports = PaymentGatewayController;

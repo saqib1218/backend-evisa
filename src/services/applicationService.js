@@ -485,10 +485,18 @@ const ApplicationService = {
 
     if (pending.status === "completed" && pending.application_id) {
       const application = await ApplicationRepository.findById(pending.application_id);
+      const applicantRows = await ApplicationRepository.findApplicantsByApplicationId(pending.application_id);
       return {
         status: "paid",
         applicantId: application?.applicant_id,
         referenceNumber: application?.reference_number,
+        applicants: applicantRows.map((a) => ({
+          applicantId: a.applicant_id,
+          firstName: a.first_name,
+          lastName: a.last_name,
+          passportImageUrl: a.passport_image_url || "",
+          personalPhotoUrl: a.personal_photo_url || "",
+        })),
       };
     }
 
@@ -664,6 +672,88 @@ const ApplicationService = {
         message: `${fullName} submitted application ${application.applicant_id}`,
         applicationId: application.id,
         applicantId: application.applicant_id,
+  /**
+   * Post-payment document collection: attaches passport image, personal photo
+   * and consent flags to each applicant row. Only usable once the payment
+   * session has completed (application exists).
+   */
+  async submitApplicantDocuments({ sessionId, documents }) {
+    if (!sessionId) {
+      throw { status: 400, message: "sessionId is required" };
+    }
+    if (!documents || !Array.isArray(documents) || documents.length === 0) {
+      throw { status: 400, message: "documents array is required" };
+    }
+
+    let pending = UUID_REGEX.test(sessionId)
+      ? await PendingApplicationRepository.findById(sessionId)
+      : await PendingApplicationRepository.findByWhopCheckoutId(sessionId);
+
+    // Same fallback as getPaymentStatus — webhook may not have arrived yet
+    if (pending && pending.status === "pending" && pending.whop_checkout_id) {
+      try {
+        const payment = await WhopService.findPaymentByMetadata(pending.id);
+        if (payment?.status === "paid") {
+          await this.confirmWhopPayment(payment);
+        }
+        pending = await PendingApplicationRepository.findById(pending.id);
+      } catch (err) {
+        console.error("Failed to verify Whop payment status:", err.message);
+      }
+    }
+
+    if (!pending || pending.status !== "completed" || !pending.application_id) {
+      throw { status: 400, message: "Documents can only be uploaded after payment is confirmed" };
+    }
+
+    const applicantRows = await ApplicationRepository.findApplicantsByApplicationId(pending.application_id);
+    if (documents.length !== applicantRows.length) {
+      throw { status: 400, message: `Expected ${applicantRows.length} document set(s), received ${documents.length}` };
+    }
+
+    const rowsByApplicantId = new Map(applicantRows.map((r) => [r.applicant_id, r]));
+    const seen = new Set();
+    const MAX_IMAGE_CHARS = 12 * 1024 * 1024; // ~9MB binary as base64
+
+    for (const doc of documents) {
+      const row = rowsByApplicantId.get(doc?.applicantId);
+      if (!row) {
+        throw { status: 400, message: `Unknown applicant: ${doc?.applicantId}` };
+      }
+      if (seen.has(doc.applicantId)) {
+        throw { status: 400, message: `Duplicate document set for ${doc.applicantId}` };
+      }
+      seen.add(doc.applicantId);
+
+      const passportImage = typeof doc.passportImageUrl === "string" ? doc.passportImageUrl : "";
+      const personalPhoto = typeof doc.personalPhotoUrl === "string" ? doc.personalPhotoUrl : "";
+
+      if (!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(passportImage)) {
+        throw { status: 400, message: `Passport image for ${row.first_name} must be a valid image` };
+      }
+      if (!/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(personalPhoto)) {
+        throw { status: 400, message: `Photo for ${row.first_name} must be a valid image` };
+      }
+      if (passportImage.length > MAX_IMAGE_CHARS || personalPhoto.length > MAX_IMAGE_CHARS) {
+        throw { status: 400, message: "Images are too large. Please upload smaller files." };
+      }
+      if (!doc.imageConsent || !doc.photoConsent) {
+        throw { status: 400, message: `Consent is required for ${row.first_name} ${row.last_name}` };
+      }
+    }
+
+    for (const doc of documents) {
+      await ApplicationRepository.updateApplicantDocuments(pending.application_id, doc.applicantId, {
+        passportImageUrl: doc.passportImageUrl,
+        personalPhotoUrl: doc.personalPhotoUrl,
+        imageConsent: true,
+        photoConsent: true,
+      });
+    }
+
+    return { success: true };
+  },
+
       });
     } catch (notifErr) {
       console.error("Failed to create notification:", notifErr.message);
