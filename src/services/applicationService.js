@@ -631,7 +631,7 @@ const ApplicationService = {
 
     // Notify admin of new submission (best-effort)
     try {
-      const adminEmail = config.sendgrid.adminNotifyEmail || config.sendgrid.replyTo;
+      const adminEmail = config.smtp.adminNotifyEmail || config.smtp.replyTo;
       if (adminEmail) {
         const primaryApplicant = applicants[0];
         const fullName = `${primaryApplicant?.firstName || ""} ${primaryApplicant?.lastName || ""}`.trim() || "Applicant";
