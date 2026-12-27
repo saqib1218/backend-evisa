@@ -77,13 +77,19 @@ const WhopService = {
    * when creating the checkout configuration. Used as a fallback when the
    * webhook hasn't arrived yet.
    */
-  async findPaymentByMetadata(pendingApplicationId) {
+  async findPaymentByMetadata(pendingApplicationId, checkoutConfigurationId) {
     const res = await whopRequest(
       "GET",
       `/payments?account_id=${encodeURIComponent(config.whop.accountId)}&status=paid`
     );
     const payments = Array.isArray(res) ? res : res?.data || res?.payments || [];
-    return payments.find((p) => p?.metadata?.pendingApplicationId === pendingApplicationId) || null;
+    return (
+      payments.find(
+        (p) =>
+          p?.metadata?.pendingApplicationId === pendingApplicationId ||
+          (checkoutConfigurationId && p?.checkout_configuration_id === checkoutConfigurationId)
+      ) || null
+    );
   },
 
   /**

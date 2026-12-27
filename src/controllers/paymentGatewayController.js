@@ -21,7 +21,7 @@ const PaymentGatewayController = {
   async getPaymentStatus(req, res, next) {
     try {
       const { sessionId } = req.params;
-      const result = await ApplicationService.getPaymentStatus(sessionId);
+      const result = await ApplicationService.getPaymentStatus(sessionId, req.query.paymentId);
       res.json(result);
     } catch (err) {
       next(err);

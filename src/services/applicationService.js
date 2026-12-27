@@ -463,7 +463,7 @@ const ApplicationService = {
    * Used by the frontend success page. Only marks a payment as paid after
    * verifying it server-side with the Whop API.
    */
-  async getPaymentStatus(sessionId) {
+  async getPaymentStatus(sessionId, paymentId) {
     if (!sessionId) {
       throw { status: 400, message: "sessionId is required" };
     }
@@ -490,9 +490,26 @@ const ApplicationService = {
 
     // Fallback when the webhook hasn't arrived yet: look up the payment
     // on Whop and fulfil it if it has completed.
+    if (pending.status === "pending" && pending.whop_checkout_id && /^pay_[A-Za-z0-9]+$/.test(paymentId || "")) {
+      try {
+        const payment = await WhopService.retrievePayment(paymentId);
+        const belongsToSession =
+          payment?.metadata?.pendingApplicationId === pending.id ||
+          payment?.checkout_configuration_id === pending.whop_checkout_id;
+        if (belongsToSession) {
+          await this.confirmWhopPayment(payment);
+        } else {
+          console.warn(`Whop: payment ${paymentId} does not belong to pending application ${pending.id}`);
+        }
+        pending = await PendingApplicationRepository.findById(pending.id);
+      } catch (err) {
+        console.error(`Failed to retrieve Whop payment ${paymentId}:`, err.message);
+      }
+    }
+
     if (pending.status === "pending" && pending.whop_checkout_id) {
       try {
-        const payment = await WhopService.findPaymentByMetadata(pending.id);
+        const payment = await WhopService.findPaymentByMetadata(pending.id, pending.whop_checkout_id);
         if (payment?.status === "paid") {
           await this.confirmWhopPayment(payment);
         } else {
@@ -538,14 +555,17 @@ const ApplicationService = {
    */
   async confirmWhopPayment(payment) {
     const pendingApplicationId = payment?.metadata?.pendingApplicationId;
-    if (!pendingApplicationId) {
-      console.error("Whop: payment missing pendingApplicationId metadata", payment?.id);
-      return null;
+    let pending = UUID_REGEX.test(pendingApplicationId || "")
+      ? await PendingApplicationRepository.findById(pendingApplicationId)
+      : null;
+    if (!pending && payment?.checkout_configuration_id) {
+      pending = await PendingApplicationRepository.findByWhopCheckoutId(payment.checkout_configuration_id);
     }
-
-    const pending = await PendingApplicationRepository.findById(pendingApplicationId);
     if (!pending) {
-      console.error("Whop: no pending application found for id", pendingApplicationId);
+      console.error("Whop: no pending application found for payment", payment?.id, {
+        pendingApplicationId,
+        checkoutConfigurationId: payment?.checkout_configuration_id,
+      });
       return null;
     }
 
@@ -722,7 +742,7 @@ const ApplicationService = {
     // Same fallback as getPaymentStatus — webhook may not have arrived yet
     if (pending && pending.status === "pending" && pending.whop_checkout_id) {
       try {
-        const payment = await WhopService.findPaymentByMetadata(pending.id);
+        const payment = await WhopService.findPaymentByMetadata(pending.id, pending.whop_checkout_id);
         if (payment?.status === "paid") {
           await this.confirmWhopPayment(payment);
         }
