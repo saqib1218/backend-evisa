@@ -426,6 +426,11 @@ const ApplicationService = {
       currency,
     });
 
+    if (config.paymentBypass) {
+      console.warn(`PAYMENT_BYPASS is ON: skipping Whop checkout for pending application ${pending.id}`);
+      return { url: `${config.frontendUrl}/payment/success?session_id=${pending.id}`, sessionId: pending.id };
+    }
+
     const primaryApplicant = applicants[0];
 
     let checkout;
@@ -469,6 +474,20 @@ const ApplicationService = {
       throw { status: 404, message: "Payment session not found" };
     }
 
+    // TEST MODE ONLY (PAYMENT_BYPASS=true): no money is taken. Sessions that
+    // were created without a Whop checkout are fulfilled as if paid, running
+    // the exact same application-creation + email path as a real payment.
+    if (config.paymentBypass && pending.status === "pending" && !pending.whop_checkout_id) {
+      await this.confirmWhopPayment({
+        id: `test_${pending.id}`,
+        status: "paid",
+        final_amount: pending.amount,
+        currency: pending.currency,
+        metadata: { pendingApplicationId: pending.id },
+      });
+      pending = await PendingApplicationRepository.findById(pending.id);
+    }
+
     // Fallback when the webhook hasn't arrived yet: look up the payment
     // on Whop and fulfil it if it has completed.
     if (pending.status === "pending" && pending.whop_checkout_id) {
@@ -476,6 +495,8 @@ const ApplicationService = {
         const payment = await WhopService.findPaymentByMetadata(pending.id);
         if (payment?.status === "paid") {
           await this.confirmWhopPayment(payment);
+        } else {
+          console.warn(`Whop: no paid payment found with metadata for pending application ${pending.id}`);
         }
         pending = await PendingApplicationRepository.findById(pending.id);
       } catch (err) {
@@ -488,6 +509,7 @@ const ApplicationService = {
       const applicantRows = await ApplicationRepository.findApplicantsByApplicationId(pending.application_id);
       return {
         status: "paid",
+        testMode: config.paymentBypass,
         applicantId: application?.applicant_id,
         referenceNumber: application?.reference_number,
         applicants: applicantRows.map((a) => ({

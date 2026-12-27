@@ -39,6 +39,7 @@ module.exports = {
   },
   appUrl: process.env.APP_URL || "http://localhost:5000",
   frontendUrl: process.env.FRONTEND_URL || "http://localhost:3000",
+  paymentBypass: process.env.PAYMENT_BYPASS === "true",
   whop: {
     apiKey: process.env.WHOP_API_KEY || "",
     accountId: process.env.WHOP_ACCOUNT_ID || "",
