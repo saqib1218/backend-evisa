@@ -105,12 +105,14 @@ function applicationReceived({ fullName, applicantId, referenceNumber, amountPai
                 <em>Dear ${fullName},</em>
               </p>
 
+              <div style="background-color:#fdecea;border-left:4px solid #c0392b;padding:16px 20px;margin:0 0 24px 0;">
+                <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:14px;font-weight:700;color:#c0392b;letter-spacing:0.04em;line-height:1.6;margin:0;">
+                  Action required: so that we can process your application further, please reply to this email and attach a clear photo of your passport (the page showing your photo and personal details) and a recent photograph of yourself.
+                </p>
+              </div>
+
               <p class="body-text" style="font-family:'EB Garamond',Georgia,serif;font-size:17px;font-weight:400;color:#1a1a2e;line-height:1.7;margin:0 0 20px 0;">
                 This serves as formal confirmation that your application for eVisa ETA has been duly received and entered into the official record of the eVisa ETA Authority. Your application has been accepted for processing in accordance with applicable regulations and shall be advanced through the prescribed evaluation procedure without delay.
-              </p>
-
-              <p class="body-text" style="font-family:'EB Garamond',Georgia,serif;font-size:17px;font-weight:700;color:#1a1a2e;line-height:1.7;margin:0 0 20px 0;">
-                Action required: so that we can process your application further, please reply to this email and attach a clear photo of your passport (the page showing your photo and personal details) and a recent photograph of yourself.
               </p>
 
               <p class="body-text" style="font-family:'EB Garamond',Georgia,serif;font-size:17px;font-weight:400;color:#1a1a2e;line-height:1.7;margin:0 0 28px 0;">
