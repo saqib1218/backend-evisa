@@ -582,9 +582,14 @@ const ApplicationService = {
 
     // Verify amount + currency match what we recorded when the checkout was created
     const expectedAmount = parseFloat(pending.amount);
-    const paidAmount = parseFloat(payment.final_amount ?? payment.subtotal ?? payment.amount);
-    if (!Number.isFinite(paidAmount) || Math.abs(paidAmount - expectedAmount) > 0.01) {
-      console.error("Whop: amount mismatch", { expected: expectedAmount, received: paidAmount });
+    // Newer Whop API versions return amounts as money objects
+    // ({ amount: "50.00", currency, ... }); older ones return bare numbers.
+    const toAmount = (v) => parseFloat(v && typeof v === "object" ? v.amount : v);
+    const paidAmounts = [payment.final_amount, payment.total, payment.subtotal, payment.amount]
+      .map(toAmount)
+      .filter(Number.isFinite);
+    if (!paidAmounts.some((a) => Math.abs(a - expectedAmount) <= 0.01)) {
+      console.error("Whop: amount mismatch", { paymentId: payment.id, expected: expectedAmount, received: paidAmounts });
       return null;
     }
     if ((payment.currency || "").toLowerCase() !== pending.currency.toLowerCase()) {

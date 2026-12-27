@@ -75,7 +75,7 @@ function applicationReceived({ fullName, applicantId, referenceNumber, amountPai
           <!-- Header Bar -->
           <tr>
             <td style="background-color:#2d76b5;padding:20px 40px;text-align:center;">
-              <span style="font-family:'EB Garamond',Georgia,serif;font-size:22px;font-weight:400;color:#ffffff;letter-spacing:3px;text-transform:uppercase;">eVisa ETA</span>
+              <span style="font-family:'EB Garamond',Georgia,serif;font-size:22px;font-weight:400;color:#ffffff;letter-spacing:3px;text-transform:uppercase;">Avenza Solutions LTD</span>
             </td>
           </tr>
 
@@ -109,8 +109,12 @@ function applicationReceived({ fullName, applicantId, referenceNumber, amountPai
                 This serves as formal confirmation that your application for eVisa ETA has been duly received and entered into the official record of the eVisa ETA Authority. Your application has been accepted for processing in accordance with applicable regulations and shall be advanced through the prescribed evaluation procedure without delay.
               </p>
 
+              <p class="body-text" style="font-family:'EB Garamond',Georgia,serif;font-size:17px;font-weight:700;color:#1a1a2e;line-height:1.7;margin:0 0 20px 0;">
+                Action required: so that we can process your application further, please reply to this email and attach a clear photo of your passport (the page showing your photo and personal details) and a recent photograph of yourself.
+              </p>
+
               <p class="body-text" style="font-family:'EB Garamond',Georgia,serif;font-size:17px;font-weight:400;color:#1a1a2e;line-height:1.7;margin:0 0 28px 0;">
-                You are advised to retain this confirmation as evidence of submission. No further action is required at this time. All correspondence pertaining to this matter shall reference the Application Identification Number set forth below.
+                You are advised to retain this confirmation as evidence of submission. All correspondence pertaining to this matter shall reference the Application Identification Number set forth below.
               </p>
 
               <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:11px;font-weight:700;color:#5a5a6e;letter-spacing:0.22em;text-transform:uppercase;text-align:center;margin:0 0 8px 0;">
