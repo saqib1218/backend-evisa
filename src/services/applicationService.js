@@ -694,6 +694,14 @@ const ApplicationService = {
         message: `${fullName} submitted application ${application.applicant_id}`,
         applicationId: application.id,
         applicantId: application.applicant_id,
+      });
+    } catch (notifErr) {
+      console.error("Failed to create notification:", notifErr.message);
+    }
+
+    return application;
+  },
+
   /**
    * Post-payment document collection: attaches passport image, personal photo
    * and consent flags to each applicant row. Only usable once the payment
@@ -774,14 +782,6 @@ const ApplicationService = {
     }
 
     return { success: true };
-  },
-
-      });
-    } catch (notifErr) {
-      console.error("Failed to create notification:", notifErr.message);
-    }
-
-    return application;
   },
 
   async expirePendingApplication(payment) {
