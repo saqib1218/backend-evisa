@@ -3,13 +3,14 @@ const { ApplicationService } = require("../services");
 const PaymentGatewayController = {
   async createCheckoutSession(req, res, next) {
     try {
-      const { applicants, processingType, confirmInfo, privacyNotice } = req.body;
+      const { applicants, processingType, confirmInfo, privacyNotice, paymentConsent } = req.body;
 
       const result = await ApplicationService.createPendingApplication({
         applicants,
         processingType,
         confirmInfo,
         privacyNotice,
+        paymentConsent,
       });
 
       res.status(200).json({ url: result.url });

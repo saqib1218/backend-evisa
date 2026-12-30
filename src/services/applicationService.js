@@ -136,7 +136,7 @@ const ApplicationService = {
           });
           await EmailService.sendEmail({
             to: applicantData.email,
-            subject: "eVisa ETA - Application Received",
+            subject: "Evisa ETA - Application Received",
             html,
           });
         }
@@ -275,7 +275,7 @@ const ApplicationService = {
         });
         await EmailService.sendEmail({
           to: primaryApplicant.email,
-          subject: `eVisa ETA - Application ${status.charAt(0).toUpperCase() + status.slice(1)}`,
+          subject: `Evisa ETA - Application ${status.charAt(0).toUpperCase() + status.slice(1)}`,
           html,
           attachments: attachments.length > 0 ? attachments : undefined,
         });
@@ -374,7 +374,7 @@ const ApplicationService = {
         });
         await EmailService.sendEmail({
           to: applicant.email,
-          subject: `eVisa ETA - Application ${status.charAt(0).toUpperCase() + status.slice(1)}`,
+          subject: `Evisa ETA - Application ${status.charAt(0).toUpperCase() + status.slice(1)}`,
           html,
           attachments: attachments.length > 0 ? attachments : undefined,
         });
@@ -414,14 +414,14 @@ const ApplicationService = {
    * frontend), store the form data as a pending record, and create a
    * Whop checkout configuration. No `applications` row is created yet.
    */
-  async createPendingApplication({ applicants, processingType, confirmInfo, privacyNotice }) {
+  async createPendingApplication({ applicants, processingType, confirmInfo, privacyNotice, paymentConsent }) {
     await validateApplicationInput({ applicants, processingType, confirmInfo, privacyNotice });
 
     const amountDetails = await pricing.calculateAmount(processingType, applicants.length);
     const currency = config.whop.currency;
 
     const pending = await PendingApplicationRepository.create({
-      formData: { applicants, processingType, confirmInfo, privacyNotice },
+      formData: { applicants, processingType, confirmInfo, privacyNotice, paymentConsent },
       amount: amountDetails.grandTotal,
       currency,
     });
@@ -439,7 +439,7 @@ const ApplicationService = {
         pendingApplicationId: pending.id,
         amount: amountDetails.grandTotal,
         currency,
-        description: `eVisa ETA Application Fee - ${processingType} processing - ${applicants.length} applicant(s)`,
+        description: `Evisa ETA Application Fee - ${processingType} processing - ${applicants.length} applicant(s)`,
         customerEmail: primaryApplicant?.email,
       });
     } catch (err) {
@@ -607,7 +607,7 @@ const ApplicationService = {
     }
 
     const formData = pending.form_data;
-    const { applicants, processingType, confirmInfo, privacyNotice } = formData;
+    const { applicants, processingType, confirmInfo, privacyNotice, paymentConsent } = formData;
     const amountDetails = await pricing.calculateAmount(processingType, applicants.length);
 
     // Generate unique applicant_id (retry on collision)
@@ -633,6 +633,7 @@ const ApplicationService = {
         processingType,
         confirmInfo,
         privacyNotice,
+        formData: paymentConsent ? { paymentConsent } : null,
         applicants: applicantsWithIds,
         payment: {
           applicantCount: applicants.length,
@@ -672,7 +673,7 @@ const ApplicationService = {
         });
         const result = await EmailService.sendEmail({
           to: applicantData.email,
-          subject: "eVisa ETA - Application Received & Payment Confirmed",
+          subject: "Evisa ETA - Application Received & Payment Confirmed",
           html,
         });
         if (result.success) anySent = true;
@@ -701,7 +702,7 @@ const ApplicationService = {
         });
         await EmailService.sendEmail({
           to: adminEmail,
-          subject: `New eVisa ETA Application Submitted - ${application.reference_number}`,
+          subject: `New Evisa ETA Application Submitted - ${application.reference_number}`,
           html,
         });
       }

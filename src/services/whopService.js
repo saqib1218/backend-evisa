@@ -58,7 +58,7 @@ const WhopService = {
     return whopRequest("POST", "/checkout_configurations", {
       account_id: config.whop.accountId,
       variant: {
-        title: description || "eVisa ETA Application Fee",
+        title: description || "Evisa ETA Application Fee",
         billing_type: "one_time",
         initial_price: amount,
         currency: currency.toLowerCase(),

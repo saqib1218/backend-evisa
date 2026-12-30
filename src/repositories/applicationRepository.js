@@ -1,7 +1,7 @@
 const db = require("../config/database");
 
 const ApplicationRepository = {
-  async create({ userId, applicantId, referenceNumber, processingType, confirmInfo, privacyNotice, applicants, payment, gatewayPayment }) {
+  async create({ userId, applicantId, referenceNumber, processingType, confirmInfo, privacyNotice, formData, applicants, payment, gatewayPayment }) {
     const client = await db.pool.connect();
     try {
       await client.query("BEGIN");
@@ -10,10 +10,10 @@ const ApplicationRepository = {
 
       // 1. Insert application
       const appResult = await client.query(
-        `INSERT INTO applications (user_id, applicant_id, reference_number, status, payment_status, processing_type, confirm_info, privacy_notice, submit_date)
-         VALUES ($1, $2, $3, 'inprogress', $4, $5, $6, $7, NOW())
+        `INSERT INTO applications (user_id, applicant_id, reference_number, status, payment_status, processing_type, confirm_info, privacy_notice, submit_date, form_data)
+         VALUES ($1, $2, $3, 'inprogress', $4, $5, $6, $7, NOW(), $8)
          RETURNING *`,
-        [userId || null, applicantId, referenceNumber, isPaid, processingType, confirmInfo, privacyNotice]
+        [userId || null, applicantId, referenceNumber, isPaid, processingType, confirmInfo, privacyNotice, formData ? JSON.stringify(formData) : null]
       );
       const application = appResult.rows[0];
 

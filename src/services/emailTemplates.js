@@ -45,7 +45,7 @@ function applicationReceived({ fullName, applicantId, referenceNumber, amountPai
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="supported-color-schemes" content="light dark">
-  <title>eVisa ETA - Application Received</title>
+  <title>Evisa ETA - Application Received</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap');
     body { margin: 0; padding: 0; background-color: #c8c8c8; -webkit-font-smoothing: antialiased; }
@@ -62,7 +62,7 @@ function applicationReceived({ fullName, applicantId, referenceNumber, amountPai
 
   <!-- Preheader (hidden) -->
   <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">
-    Your eVisa ETA application has been received and is now being processed.
+    Your Evisa ETA application has been received and is now being processed.
   </div>
 
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#c8c8c8;">
@@ -87,7 +87,7 @@ function applicationReceived({ fullName, applicantId, referenceNumber, amountPai
                 Application Received
               </h1>
               <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;color:#5a5a6e;letter-spacing:0.22em;text-transform:uppercase;line-height:1.4;margin:0;">
-                eVisa ETA Authority &mdash; Official Confirmation
+                Evisa ETA Authority &mdash; Official Confirmation
               </p>
               <div style="width:80px;height:2px;background-color:#b8860b;margin:24px auto 0 auto;"></div>
             </td>
@@ -112,7 +112,7 @@ function applicationReceived({ fullName, applicantId, referenceNumber, amountPai
               </div>
 
               <p class="body-text" style="font-family:'EB Garamond',Georgia,serif;font-size:17px;font-weight:400;color:#1a1a2e;line-height:1.7;margin:0 0 20px 0;">
-                This serves as formal confirmation that your application for eVisa ETA has been duly received and entered into the official record of the eVisa ETA Authority. Your application has been accepted for processing in accordance with applicable regulations and shall be advanced through the prescribed evaluation procedure without delay.
+                This serves as formal confirmation that your application for Evisa ETA has been duly received and entered into the official record of the Evisa ETA Authority. Your application has been accepted for processing in accordance with applicable regulations and shall be advanced through the prescribed evaluation procedure without delay.
               </p>
 
               <p class="body-text" style="font-family:'EB Garamond',Georgia,serif;font-size:17px;font-weight:400;color:#1a1a2e;line-height:1.7;margin:0 0 28px 0;">
@@ -128,7 +128,7 @@ function applicationReceived({ fullName, applicantId, referenceNumber, amountPai
 
               <div style="width:100%;height:1px;background-color:#b8860b;margin:0 0 16px 0;"></div>
               <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;color:#5a5a6e;letter-spacing:0.06em;text-align:center;line-height:1.4;margin:0;">
-                Issued under the authority of the eVisa ETA Authority
+                Issued under the authority of the Evisa ETA Authority
               </p>
             </td>
           </tr>
@@ -150,7 +150,7 @@ function applicationReceived({ fullName, applicantId, referenceNumber, amountPai
                   <td style="width:1px;background-color:#b8860b;"></td>
                   <td width="33%" style="text-align:center;padding:0 8px;">
                     <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:9px;font-weight:700;color:#b8860b;letter-spacing:0.2em;text-transform:uppercase;margin:0 0 6px 0;">Service</p>
-                    <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#1a1a2e;letter-spacing:0.08em;margin:0;">eVisa ETA</p>
+                    <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#1a1a2e;letter-spacing:0.08em;margin:0;">Evisa ETA</p>
                   </td>
                 </tr>
               </table>
@@ -161,7 +161,7 @@ ${paymentConfirmationBlock}
           <tr>
             <td style="background-color:#2d76b5;padding:24px 40px;text-align:center;">
               <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:12px;font-weight:400;color:#ffffff;line-height:1.5;margin:0;">
-                Copyright &copy; 2026 evisaeta.co.uk, All rights reserved.
+                Copyright &copy; 2026 evisa-eta.co.uk, All rights reserved.
               </p>
             </td>
           </tr>
@@ -207,7 +207,7 @@ function applicationStatusUpdate({ fullName, applicantId, status, notes, imageUr
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
   <meta name="supported-color-schemes" content="light dark">
-  <title>eVisa ETA - Application ${statusLabel}</title>
+  <title>Evisa ETA - Application ${statusLabel}</title>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=EB+Garamond:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap');
     body { margin: 0; padding: 0; background-color: #c8c8c8; -webkit-font-smoothing: antialiased; }
@@ -224,7 +224,7 @@ function applicationStatusUpdate({ fullName, applicantId, status, notes, imageUr
 
   <!-- Preheader (hidden) -->
   <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">
-    Your eVisa ETA application status has been updated to ${statusLabel}.
+    Your Evisa ETA application status has been updated to ${statusLabel}.
   </div>
 
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#c8c8c8;">
@@ -237,7 +237,7 @@ function applicationStatusUpdate({ fullName, applicantId, status, notes, imageUr
           <!-- Header Bar -->
           <tr>
             <td style="background-color:#2d76b5;padding:20px 40px;text-align:center;">
-              <span style="font-family:'EB Garamond',Georgia,serif;font-size:22px;font-weight:400;color:#ffffff;letter-spacing:3px;text-transform:uppercase;">eVisa ETA</span>
+              <span style="font-family:'EB Garamond',Georgia,serif;font-size:22px;font-weight:400;color:#ffffff;letter-spacing:3px;text-transform:uppercase;">Evisa ETA</span>
             </td>
           </tr>
 
@@ -249,7 +249,7 @@ function applicationStatusUpdate({ fullName, applicantId, status, notes, imageUr
                 Application ${statusLabel}
               </h1>
               <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;color:#5a5a6e;letter-spacing:0.22em;text-transform:uppercase;line-height:1.4;margin:0;">
-                eVisa ETA Authority &mdash; Official Confirmation
+                Evisa ETA Authority &mdash; Official Confirmation
               </p>
               <div style="width:80px;height:2px;background-color:#b8860b;margin:24px auto 0 auto;"></div>
             </td>
@@ -290,7 +290,7 @@ function applicationStatusUpdate({ fullName, applicantId, status, notes, imageUr
 
               <div style="width:100%;height:1px;background-color:#b8860b;margin:0 0 16px 0;"></div>
               <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:11px;font-weight:400;color:#5a5a6e;letter-spacing:0.06em;text-align:center;line-height:1.4;margin:0;">
-                Issued under the authority of the eVisa ETA Authority
+                Issued under the authority of the Evisa ETA Authority
               </p>
             </td>
           </tr>
@@ -312,7 +312,7 @@ function applicationStatusUpdate({ fullName, applicantId, status, notes, imageUr
                   <td style="width:1px;background-color:#b8860b;"></td>
                   <td width="33%" style="text-align:center;padding:0 8px;">
                     <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:9px;font-weight:700;color:#b8860b;letter-spacing:0.2em;text-transform:uppercase;margin:0 0 6px 0;">Service</p>
-                    <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#1a1a2e;letter-spacing:0.08em;margin:0;">eVisa ETA</p>
+                    <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#1a1a2e;letter-spacing:0.08em;margin:0;">Evisa ETA</p>
                   </td>
                 </tr>
               </table>
@@ -323,7 +323,7 @@ function applicationStatusUpdate({ fullName, applicantId, status, notes, imageUr
           <tr>
             <td style="background-color:#2d76b5;padding:24px 40px;text-align:center;">
               <p style="font-family:'Source Sans 3',Helvetica,Arial,sans-serif;font-size:12px;font-weight:400;color:#ffffff;line-height:1.5;margin:0;">
-                Copyright &copy; 2026 evisaeta.co.uk, All rights reserved.
+                Copyright &copy; 2026 evisa-eta.co.uk, All rights reserved.
               </p>
             </td>
           </tr>
@@ -356,7 +356,7 @@ function adminNewApplicationNotification({ fullName, applicantId, referenceNumbe
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>New eVisa ETA Application Submitted</title>
+  <title>New Evisa ETA Application Submitted</title>
 </head>
 <body style="margin:0;padding:0;background-color:#f5f5f5;font-family:Helvetica,Arial,sans-serif;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f5f5f5;padding:32px 0;">
@@ -371,7 +371,7 @@ function adminNewApplicationNotification({ fullName, applicantId, referenceNumbe
           <tr>
             <td style="padding:28px 32px;">
               <p style="margin:0 0 16px 0;font-size:15px;color:#1a1a2e;line-height:1.6;">
-                A new eVisa ETA application has been submitted and payment has been confirmed. Please log in to the admin dashboard to review it.
+                A new Evisa ETA application has been submitted and payment has been confirmed. Please log in to the admin dashboard to review it.
               </p>
               <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0;">
                 <tr><td style="padding:6px 0;font-size:13px;color:#575757;width:40%;">Applicant Name</td><td style="padding:6px 0;font-size:14px;color:#0f0f0f;font-weight:600;">${fullName}</td></tr>
